@@ -19,7 +19,23 @@ router.get("/:elderId", async (req, res) => {
       elderId: req.params.elderId,
       createdAt: { $gte: startOfDay },
     });
+    let status= "green";
+    if (missedToday >= 2){
+        status="red";
+    }
+    else if(missedToday===1 || !checkInToday){
+      status="yellow";
+    }
+    
+    res.json({
+      status,
+      missedToday,
+      checkedIn: !!checkInToday,
+    });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 });
+
+
+module.exports = router;

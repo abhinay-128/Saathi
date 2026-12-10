@@ -1,5 +1,6 @@
 import { useState ,useEffect  } from "react";
-
+import Login from "./Login";
+import Dashboard from "./Dashboard";
 function App(){
    const [heard, setHeard] = useState("");
      const [mood, setMood] = useState("");
@@ -73,6 +74,8 @@ function App(){
    return(
         <div>
       <h1>Saathi</h1>
+            <Login />
+             <Dashboard />     
       <button onClick={speak}>Ask me</button>
       <button onClick={listen}>Answer</button>
        <p>{heard}</p>
