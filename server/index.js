@@ -11,7 +11,7 @@ app.use("/api/checkins", require("./routes/checkIns"));
 app.use("/api/doselogs", require("./routes/doseLogs"));
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/status", require("./routes/status"));
-
+require("./jobs/reminders");
 const mongoose = require("mongoose");
 mongoose
   .connect(process.env.MONGO_URI)

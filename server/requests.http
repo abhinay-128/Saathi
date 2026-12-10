@@ -83,3 +83,14 @@ Content-Type: application/json
 
 Get http://localhost:5000/api/elders
 Authorization: Bearer PASTE_TOKEN_HERE
+
+###
+
+POST http://localhost:5000/api/medicines
+Content-Type: application/json
+
+{
+  "elder": "6af842e6ac7123d0d5f5ed41",
+  "name": "Test tablet",
+  "times": ["17:53"]
+}
