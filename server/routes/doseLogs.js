@@ -2,11 +2,18 @@ const express = require("express");
 const router = express.Router();
 
 const DoseLog = require("../models/DoseLog");
+const sendTelegram = require("../utils/telegram");
 // Create Dose Log
 router.post("/", async (req, res) => {
   try {
     const doseLog = await DoseLog.create(req.body);
     res.status(201).json(doseLog);
+       if (doseLog.status === "missed") {
+      const full = await DoseLog.findById(doseLog._id)
+        .populate("elder")
+        .populate("medicine");
+      sendTelegram(`Saathi alert: ${full.elder.name} missed ${full.medicine.name}`).catch(() => {});
+    } 
   } catch (error) {
     res.status(400).json({ error: error.message });
   }
