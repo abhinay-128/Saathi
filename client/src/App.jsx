@@ -5,13 +5,17 @@ function App(){
    const [heard, setHeard] = useState("");
      const [mood, setMood] = useState("");
        const [status, setStatus] = useState("");
+       const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem("token"));
      const [medicines, setMedicines] = useState([]);
 
   useEffect(() => {
-    fetch("http://localhost:5000/api/medicines")
+    if (!loggedIn) return;
+    fetch("http://localhost:5000/api/medicines", {
+      headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+    })
       .then((res) => res.json())
       .then((data) => setMedicines(data));
-  }, []);    
+  }, [loggedIn]);    
     const speak = () => {
     const utterance = new SpeechSynthesisUtterance("How are you feeling today?");
     utterance.lang = "en-IN";
@@ -41,7 +45,10 @@ function App(){
     try {
       const res = await fetch("http://localhost:5000/api/checkins", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+         headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + localStorage.getItem("token"),
+        },
         body: JSON.stringify({
           elderId: "6af842e6ac7123d0d5f5ed41",
           mood,
@@ -58,7 +65,10 @@ function App(){
     try {
       const res = await fetch("http://localhost:5000/api/doselogs", {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+         headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + localStorage.getItem("token"),
+        },
         body: JSON.stringify({
           elder: medicine.elder,
           medicine: medicine._id,
@@ -74,8 +84,8 @@ function App(){
    return(
         <div>
       <h1>Saathi</h1>
-            <Login />
-             <Dashboard />     
+            <Login onLogin={() => setLoggedIn(true)} />
+              {loggedIn && <Dashboard />}  
       <button onClick={speak}>Ask me</button>
       <button onClick={listen}>Answer</button>
        <p>{heard}</p>

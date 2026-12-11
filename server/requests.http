@@ -94,3 +94,14 @@ Content-Type: application/json
   "name": "Test tablet",
   "times": ["17:53"]
 }
+
+###
+
+POST http://localhost:5000/api/medicines
+Content-Type: application/json
+
+{
+  "elder": "6af842e6ac7123d0d5f5ed41",
+  "name": "Overdue test",
+  "times": ["15:08"] 
+}

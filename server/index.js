@@ -6,11 +6,11 @@ const app=express();
 app.use(cors());
 app.use(express.json());
 app.use("/api/elders", requireAuth ,require("./routes/elders"));
-app.use("/api/medicines", require("./routes/medicines"));
-app.use("/api/checkins", require("./routes/checkIns"));
-app.use("/api/doselogs", require("./routes/doseLogs"));
+app.use("/api/medicines", requireAuth, require("./routes/medicines"));
+app.use("/api/checkins", requireAuth, require("./routes/checkIns"));
+app.use("/api/doselogs", requireAuth, require("./routes/doseLogs"));
 app.use("/api/auth", require("./routes/auth"));
-app.use("/api/status", require("./routes/status"));
+app.use("/api/status",  requireAuth, require("./routes/status"));
 require("./jobs/reminders");
 const mongoose = require("mongoose");
 mongoose

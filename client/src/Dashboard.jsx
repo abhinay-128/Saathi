@@ -4,7 +4,9 @@ function Dashboard(){
     const [info, setInfo]= useState(null);
 
     useEffect(() => {
-        fetch("http://localhost:5000/api/status/6af842e6ac7123d0d5f5ed41")
+        fetch("http://localhost:5000/api/status/6af842e6ac7123d0d5f5ed41",{
+          headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+        })  
         .then((res)=> res.json())
         .then((data)=> setInfo(data));
     }, []);
