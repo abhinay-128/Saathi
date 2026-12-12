@@ -26,10 +26,18 @@ function App(){
       .then((res) => res.json())
       .then((data) => setElder(data[0] || null));
   }, [loggedIn]);
-
+    const langMap = { hi: "hi-IN", bn: "bn-IN", en: "en-IN" };
+      const questions = {
+    hi: "आज आप कैसा महसूस कर रहे हैं?",
+    bn: "আজ আপনি কেমন বোধ করছেন?",
+    en: "How are you feeling today?",
+  };
+  const voiceLang = langMap[elder?.language] || "en-IN";
     const speak = () => {
-    const utterance = new SpeechSynthesisUtterance("How are you feeling today?");
-    utterance.lang = "en-IN";
+       const utterance = new SpeechSynthesisUtterance(
+      questions[elder?.language] || questions.en
+    );
+    utterance.lang = voiceLang;
     window.speechSynthesis.speak(utterance);
   };
 
@@ -41,7 +49,7 @@ function App(){
       return;
     }
       const recognition = new SpeechRecognition();
-    recognition.lang = "en-IN";
+    recognition.lang = voiceLang;
     recognition.onresult = (event) => {
       setHeard(event.results[0][0].transcript);
     };
