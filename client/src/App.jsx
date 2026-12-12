@@ -7,6 +7,7 @@ function App(){
        const [status, setStatus] = useState("");
        const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem("token"));
      const [medicines, setMedicines] = useState([]);
+    const [elder, setElder] = useState(null);
 
   useEffect(() => {
     if (!loggedIn) return;
@@ -15,7 +16,17 @@ function App(){
     })
       .then((res) => res.json())
       .then((data) => setMedicines(data));
-  }, [loggedIn]);    
+  }, [loggedIn]);  
+  
+    useEffect(() => {
+    if (!loggedIn) return;
+    fetch("http://localhost:5000/api/elders", {
+      headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+    })
+      .then((res) => res.json())
+      .then((data) => setElder(data[0] || null));
+  }, [loggedIn]);
+
     const speak = () => {
     const utterance = new SpeechSynthesisUtterance("How are you feeling today?");
     utterance.lang = "en-IN";
@@ -43,6 +54,7 @@ function App(){
 
     const save = async () => {
     try {
+       if (!elder) return;
       const res = await fetch("http://localhost:5000/api/checkins", {
         method: "POST",
          headers: {
@@ -50,7 +62,7 @@ function App(){
           Authorization: "Bearer " + localStorage.getItem("token"),
         },
         body: JSON.stringify({
-          elderId: "6af842e6ac7123d0d5f5ed41",
+          elderId: elder._id,
           mood,
           note: heard,
         }),
@@ -84,28 +96,48 @@ function App(){
    return(
         <div>
       <h1>Saathi</h1>
-            <Login onLogin={() => setLoggedIn(true)} />
-              {loggedIn && <Dashboard />}  
+                 {!loggedIn && <Login onLogin={() => setLoggedIn(true)} />}
+      {loggedIn && (
+        <button
+          onClick={() => {
+            localStorage.removeItem("token");
+            setLoggedIn(false);
+            setElder(null);
+          }}
+        >
+          Logout
+        </button>
+      )}
+                        {loggedIn && elder && <Dashboard elderId={elder._id} elderName={elder.name} />}
+                {loggedIn && (
+        <>
+            <div className="card">
       <button onClick={speak}>Ask me</button>
       <button onClick={listen}>Answer</button>
        <p>{heard}</p>
       <div>
-        <button onClick={() => setMood("good")}>Good</button>
-        <button onClick={() => setMood("okay")}>Okay</button>
-        <button onClick={() => setMood("not well")}>Not well</button>
+        <button className={mood === "good" ? "selected" : ""} onClick={() => setMood("good")}>Good</button>
+        <button className={mood === "okay" ? "selected" : ""} onClick={() => setMood("okay")}>Okay</button>
+        <button className={mood === "not well" ? "selected" : ""} onClick={() => setMood("not well")}>Not well</button>
       </div>
       <p>Mood: {mood}</p> 
 
       <button onClick={save}>Save check-in</button>
-      <p>{status}</p>  
+      <p>{status}</p> 
+             </div>
+      <div className="card">
       <h2>Medicines</h2>
       {medicines.map((m) => (
                <div key={m._id}>
           <p>{m.name} at {m.times.join(", ")}</p>
-          <button onClick={() => logDose(m, "taken")}>Taken</button>
-          <button onClick={() => logDose(m, "missed")}>Missed</button>
+
+          <button className="taken" onClick={() => logDose(m, "taken")}>Taken</button>
+          <button className="missed" onClick={() => logDose(m, "missed")}>Missed</button>
         </div>
       ))} 
+      </div>
+              </>
+      )}
     </div>
    );
 }

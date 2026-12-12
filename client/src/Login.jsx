@@ -25,7 +25,7 @@ function Login({ onLogin }) {
   };
 
   return (
-    <div>
+    <div className="card">
       <h2>Family login</h2>
       <input
         type="email"

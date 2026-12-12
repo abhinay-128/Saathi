@@ -1,10 +1,10 @@
 import {useState,useEffect} from "react";
 
-function Dashboard(){
+function Dashboard({ elderId,elderName  }) {
     const [info, setInfo]= useState(null);
 
     useEffect(() => {
-        fetch("http://localhost:5000/api/status/6af842e6ac7123d0d5f5ed41",{
+        fetch("http://localhost:5000/api/status/" + elderId,{
           headers: { Authorization: "Bearer " + localStorage.getItem("token") },
         })  
         .then((res)=> res.json())
@@ -14,8 +14,8 @@ function Dashboard(){
         return <p>Loading...</p>
     }
     return (
-        <div>
-            <h2>Dadi's status</h2>
+        <div className="card">
+            <h2>{elderName}'s status</h2>
                  <div
         style={{
           background: info.status,
