@@ -2,8 +2,10 @@ const express = require("express");
 const router = express.Router();
 
 const CheckIn = require("../models/CheckIn");
+const ownsElder = require("../middleware/ownsElder");
+const User = require("../models/User");
 
-router.post("/", async (req, res) => {
+router.post("/",ownsElder, async (req, res) => {
   try {
     const checkIn = await CheckIn.create(req.body);
     res.status(201).json(checkIn);
@@ -14,7 +16,8 @@ router.post("/", async (req, res) => {
 
 router.get("/", async (req, res) => {
   try {
-    const checkIns = await CheckIn.find()
+      const user = await User.findById(req.userId);
+    const checkIns = await CheckIn.find({ elderId: { $in: user.elders } })
       .populate("elderId");
 
     res.json(checkIns);
@@ -23,7 +26,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.get("/elder/:elderId", async (req, res) => {
+router.get("/elder/:elderId", ownsElder, async (req, res) => {
   try {
     const checkIns = await CheckIn.find({
       elderId: req.params.elderId,
@@ -35,7 +38,7 @@ router.get("/elder/:elderId", async (req, res) => {
   }
 });
 
-router.get("/latest/:elderId", async (req, res) => {
+router.get("/latest/:elderId",ownsElder, async (req, res) => {
   try {
     const checkIn = await CheckIn.findOne({
       elderId: req.params.elderId,

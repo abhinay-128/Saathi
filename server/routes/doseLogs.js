@@ -3,8 +3,12 @@ const router = express.Router();
 
 const DoseLog = require("../models/DoseLog");
 const sendTelegram = require("../utils/telegram");
+const ownsElder = require("../middleware/ownsElder");
+const User = require("../models/User");
+const Medicine = require("../models/Medicine");
+
 // Create Dose Log
-router.post("/", async (req, res) => {
+router.post("/", ownsElder,async (req, res) => {
   try {
     const doseLog = await DoseLog.create(req.body);
     res.status(201).json(doseLog);
@@ -22,7 +26,8 @@ router.post("/", async (req, res) => {
 
 router.get("/", async (req, res) => {
   try {
-    const doseLogs = await DoseLog.find()
+       const user = await User.findById(req.userId);
+    const doseLogs = await DoseLog.find({ elder: { $in: user.elders } })
       .populate("elder")
       .populate("medicine");
 
@@ -33,7 +38,7 @@ router.get("/", async (req, res) => {
 });
 // Get Dose Logs For One Elder
 
-router.get("/elder/:elderId", async (req, res) => {
+router.get("/elder/:elderId",ownsElder, async (req, res) => {
   try {
     const doseLogs = await DoseLog.find({
       elder: req.params.elderId,
@@ -47,7 +52,7 @@ router.get("/elder/:elderId", async (req, res) => {
   }
 });
 // Dashboard Stats
-router.get("/stats/:elderId", async (req, res) => {
+router.get("/stats/:elderId",ownsElder, async (req, res) => {
   try {
     const total = await DoseLog.countDocuments({
       elder: req.params.elderId,
@@ -79,6 +84,11 @@ res.json({
 
 router.get("/medicine/:medicineId", async (req, res) => {
   try {
+        const medicine = await Medicine.findById(req.params.medicineId);
+    const user = await User.findById(req.userId);
+    if (!medicine || !user.elders.map(String).includes(String(medicine.elder))) {
+      return res.status(403).json({ error: "Not your elder" });
+    }
     const logs = await DoseLog.find({
       medicine: req.params.medicineId,
     })

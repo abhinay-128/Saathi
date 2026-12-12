@@ -1,15 +1,22 @@
 const express=require("express");
 const router=express.Router();
 const Medicine=require("../models/Medicine");
+const User = require("../models/User");
+const ownsElder = require("../middleware/ownsElder");
 
-router.post("/", async (req, res) => {
+router.post("/",ownsElder, async (req, res) => {
   const medicine = await Medicine.create(req.body);
   res.status(201).json(medicine);
 });
 
 router.get("/", async (req, res) => {
-  const medicines = await Medicine.find();
-  res.json(medicines);
+  try {
+    const user = await User.findById(req.userId);
+    const medicines = await Medicine.find({ elder: { $in: user.elders } });
+    res.json(medicines);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
 router.get("/elder/:elderId", async (req, res) => {

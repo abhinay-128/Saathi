@@ -105,3 +105,30 @@ Content-Type: application/json
   "name": "Overdue test",
   "times": ["15:08"] 
 }
+
+###
+
+POST http://localhost:5000/api/auth/signup
+Content-Type: application/json
+
+{
+  "name": "Other Family",
+  "email": "other@example.com",
+  "password": "Other12345"
+}
+
+
+###
+
+POST http://localhost:5000/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "other@example.com",
+  "password": "Other12345"
+}
+
+###
+
+GET http://localhost:5000/api/status/6af842e6ac7123d0d5f5ed41
+Authorization: Bearer PASTE_TOKEN_HERE
