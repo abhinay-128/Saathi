@@ -1,6 +1,8 @@
 import { useState ,useEffect  } from "react";
 import Login from "./Login";
 import Signup from "./Signup";
+import AddElder from "./AddElder";
+import AddMedicine from "./AddMedicine";
 import Dashboard from "./Dashboard";
 function App(){
    const [heard, setHeard] = useState("");
@@ -10,23 +12,30 @@ function App(){
      const [medicines, setMedicines] = useState([]);
     const [elder, setElder] = useState(null);
 
-  useEffect(() => {
-    if (!loggedIn) return;
+    const loadMedicines = () => {
     fetch("http://localhost:5000/api/medicines", {
       headers: { Authorization: "Bearer " + localStorage.getItem("token") },
     })
       .then((res) => res.json())
       .then((data) => setMedicines(data));
-  }, [loggedIn]);  
+  };
+
+  useEffect(() => {
+    if (loggedIn) loadMedicines();
+  }, [loggedIn]);
   
-    useEffect(() => {
-    if (!loggedIn) return;
+   const loadElder = () => {
     fetch("http://localhost:5000/api/elders", {
       headers: { Authorization: "Bearer " + localStorage.getItem("token") },
     })
       .then((res) => res.json())
       .then((data) => setElder(data[0] || null));
+  };
+
+  useEffect(() => {
+    if (loggedIn) loadElder();
   }, [loggedIn]);
+
     const langMap = { hi: "hi-IN", bn: "bn-IN", en: "en-IN" };
       const questions = {
     hi: "आज आप कैसा महसूस कर रहे हैं?",
@@ -118,6 +127,7 @@ function App(){
           Logout
         </button>
       )}
+            {loggedIn && !elder && <AddElder onAdded={loadElder} />}
                         {loggedIn && elder && <Dashboard elderId={elder._id} elderName={elder.name} />}
                 {loggedIn && (
         <>
@@ -135,6 +145,7 @@ function App(){
       <button onClick={save}>Save check-in</button>
       <p>{status}</p> 
              </div>
+      {elder && <AddMedicine elderId={elder._id} onAdded={loadMedicines} />}      
       <div className="card">
       <h2>Medicines</h2>
       {medicines.map((m) => (

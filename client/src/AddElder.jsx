@@ -1,0 +1,58 @@
+import { useState } from "react";
+
+function AddElder({ onAdded })  {
+    const [name, setName] = useState("");
+    const [age,  setAge] = useState("");
+    const [language, setLanguage] = useState("hi");
+    const [message, setMessage] = useState("");
+  const handleAdd = async () => {
+    try {
+      const res = await fetch("http://localhost:5000/api/elders", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + localStorage.getItem("token"),
+        },
+        body: JSON.stringify({ name, age: Number(age), language }),
+      });
+      const data = await res.json();
+      if (res.ok) {
+        setMessage("Elder added");
+        onAdded();
+      } else {
+        setMessage(data.error);
+      }
+    } catch {
+      setMessage("Server not reachable");
+    }
+  };
+
+
+    return (
+       <div className="card">
+          <h2>Add your elder</h2>
+          <input 
+            placeholder ="Elder's name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+
+          <input
+            type="number"
+            placeholder="Age"
+            value={age}
+            onChange={(e) => setAge(e.target.value)}
+          />
+         <select value={language} onChange={(e) => setLanguage(e.target.value)}>
+                    <option value="hi">Hindi</option>
+        <option value="bn">Bengali</option>
+        <option value="en">English</option>
+      </select>
+            <button onClick={handleAdd}>Add elder</button>
+      <p>{message}</p>
+       </div>
+
+    );
+}
+
+export default AddElder;
