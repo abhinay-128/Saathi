@@ -1,5 +1,6 @@
 import { useState ,useEffect  } from "react";
 import Login from "./Login";
+import Signup from "./Signup";
 import Dashboard from "./Dashboard";
 function App(){
    const [heard, setHeard] = useState("");
@@ -105,6 +106,7 @@ function App(){
         <div>
       <h1>Saathi</h1>
                  {!loggedIn && <Login onLogin={() => setLoggedIn(true)} />}
+                        {!loggedIn && <Signup />}
       {loggedIn && (
         <button
           onClick={() => {
