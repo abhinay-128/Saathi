@@ -10,7 +10,7 @@ A voice-first health companion for elders who live alone, with a dashboard and T
 Many elders live alone while their children work in other cities. A missed medicine or an unnoticed health problem can go unseen simply because nobody is there to ask and elders genrally dont care for themself and somtimes they mismind the mrdicine nad wwhen the children asks they say its all fine. Most health apps rely on reading small text and tapping small buttons, in English, which is exactly what many elders find hard.
 
 ## What Saathi does
-
+- **Self-service setup.** A family signs up, adds their elder, and adds medicines with their times, all from the website.
 - **Speaks and listens in the elder's language.** The check-in question is read aloud and the answer is transcribed in Hindi, Bengali or English, using the browser's built-in speech tools.
 - **Mood check-ins.** The elder taps how they feel and can add a spoken note.
 - **Medicine schedule.** Each medicine has its own times, and a background job checks them every minute.
@@ -86,7 +86,7 @@ I'd rather be upfront about these:
 - **Reminders only run while the server is running.** The job lives inside the Express server, so a sleeping free-tier host won't send them. A real deployment needs an always-on server or a separate scheduler.
 - **Alerts go to one Telegram chat** set in the server's settings, not to each family's own chat. Linking each account to its own Telegram chat is the next step.
 - **Voice listening depends on the browser.** It works in Chrome and Edge and needs an internet connection, because the browser sends audio to a speech service. Some networks block it. Kokborok isn't supported.
-- **No sign-up or add-elder screens yet.** Accounts and elders are created through the API, and the app shows the first elder linked to the logged-in account.
+- **One elder per account in the interface.** Sign-up, add-elder and add-medicine screens exist, but the app only shows the first elder linked to an account. There are no edit or delete screens yet, so changes to an elder or a medicine still go through the API.
 - **The elder and family views share one page.** They should be separate screens.
 - **The dashboard doesn't update live.** It loads the status when the page opens.
 - **Time comes from the server's clock.** There's no time zone handling yet.
