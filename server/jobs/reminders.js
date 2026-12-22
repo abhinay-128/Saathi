@@ -4,13 +4,19 @@ const DoseLog = require("../models/DoseLog");
 const sendTelegram = require("../utils/telegram");
 const GRACE_MINUTES = 30;
 
+function istTime(date){
+   return new Intl.DateTimeFormat("en-GB",{
+    timeZone: "Asia/Kolkata",
+    hour:"2-digit",
+    minute:"2-digit",
+    hourCycle:"h23",
+   }).format(date);
+}
+
 cron.schedule("* * * * *",async ()=> {
     try {
     const now=new Date();
-    const hh = String(now.getHours()).padStart(2,"0");
-    const mm= String(now.getMinutes()).padStart(2,"0");
-    const current = `${hh}:${mm}`;
-
+    const current = istTime(now);
     console.log("Reminder check at",current);
 
     const due = await Medicine.find({times:current}).populate("elder");
@@ -18,9 +24,7 @@ cron.schedule("* * * * *",async ()=> {
         await sendTelegram(`Reminder:${m.elder.name},time for ${m.name}`);
     }
     const past =new Date(now.getTime()-GRACE_MINUTES * 60 *1000);
-    const pastTime=
-    String(past.getHours()).padStart(2, "0") + ":" +
-    String(past.getMinutes()).padStart(2,"0");
+   const pastTime  = istTime(past);
    const overdue = await Medicine.find({ times: pastTime }).populate("elder");
     const dueMoment = new Date(past);
    dueMoment.setSeconds(0, 0); 
