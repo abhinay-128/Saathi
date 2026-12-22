@@ -1,4 +1,5 @@
 import { useState } from "react";
+const API = import.meta.env.VITE_API_URL;
 
 function AddMedicine({ elderId, onAdded}) {
     const [name, setName]= useState("");
@@ -19,7 +20,7 @@ function AddMedicine({ elderId, onAdded}) {
     }
 
     try {
-      const res = await fetch("http://localhost:5000/api/medicines", {
+      const res = await fetch(`${API}/api/medicines`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

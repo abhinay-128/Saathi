@@ -1,4 +1,5 @@
 import { useState } from "react";
+const API = import.meta.env.VITE_API_URL;
 
 function Login({ onLogin }) {
   const [email, setEmail] = useState("");
@@ -6,7 +7,7 @@ function Login({ onLogin }) {
     const [message, setMessage] = useState("");
       const handleLogin = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/auth/login", {
+      const res = await fetch(`${API}/api/auth/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ email, password }),

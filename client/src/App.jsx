@@ -4,6 +4,7 @@ import Signup from "./Signup";
 import AddElder from "./AddElder";
 import AddMedicine from "./AddMedicine";
 import Dashboard from "./Dashboard";
+const API = import.meta.env.VITE_API_URL;
 function App(){
    const [heard, setHeard] = useState("");
      const [mood, setMood] = useState("");
@@ -13,7 +14,7 @@ function App(){
     const [elder, setElder] = useState(null);
 
     const loadMedicines = () => {
-    fetch("http://localhost:5000/api/medicines", {
+    fetch(`${API}/api/medicines`, {
       headers: { Authorization: "Bearer " + localStorage.getItem("token") },
     })
       .then((res) => (res.status === 401 ? [] : res.json()))
@@ -25,7 +26,7 @@ function App(){
   }, [loggedIn]);
   
    const loadElder = () => {
-    fetch("http://localhost:5000/api/elders", {
+    fetch(`${API}/api/elders`, {
       headers: { Authorization: "Bearer " + localStorage.getItem("token") },
     }).then((res) => {
       if (res.status===401){
@@ -78,7 +79,7 @@ function App(){
     const save = async () => {
     try {
        if (!elder) return;
-      const res = await fetch("http://localhost:5000/api/checkins", {
+      const res = await fetch(`${API}/api/checkins`, {
         method: "POST",
          headers: {
           "Content-Type": "application/json",
@@ -98,7 +99,7 @@ function App(){
 
   const logDose = async (medicine, doseStatus) => {
     try {
-      const res = await fetch("http://localhost:5000/api/doselogs", {
+      const res = await fetch(`${API}/api/doselogs`, {
         method: "POST",
          headers: {
           "Content-Type": "application/json",

@@ -1,4 +1,5 @@
 import { useState } from "react";
+const API = import.meta.env.VITE_API_URL;
 
 function AddElder({ onAdded })  {
     const [name, setName] = useState("");
@@ -8,7 +9,7 @@ function AddElder({ onAdded })  {
     const [message, setMessage] = useState("");
   const handleAdd = async () => {
     try {
-      const res = await fetch("http://localhost:5000/api/elders", {
+      const res = await fetch(`${API}/api/elders`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",

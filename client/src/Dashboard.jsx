@@ -1,10 +1,11 @@
 import {useState,useEffect} from "react";
+const API = import.meta.env.VITE_API_URL;
 
 function Dashboard({ elderId,elderName  }) {
     const [info, setInfo]= useState(null);
 
     useEffect(() => {
-        fetch("http://localhost:5000/api/status/" + elderId,{
+        fetch(`${API}/api/doselogs/stats/${elderId}`,{
           headers: { Authorization: "Bearer " + localStorage.getItem("token") },
         })  
         .then((res)=> res.json())
