@@ -16,7 +16,7 @@ function App(){
     fetch("http://localhost:5000/api/medicines", {
       headers: { Authorization: "Bearer " + localStorage.getItem("token") },
     })
-      .then((res) => res.json())
+      .then((res) => (res.status === 401 ? [] : res.json()))
       .then((data) => setMedicines(data));
   };
 
@@ -27,9 +27,14 @@ function App(){
    const loadElder = () => {
     fetch("http://localhost:5000/api/elders", {
       headers: { Authorization: "Bearer " + localStorage.getItem("token") },
-    })
-      .then((res) => res.json())
-      .then((data) => setElder(data[0] || null));
+    }).then((res) => {
+      if (res.status===401){
+        localStorage.removeItem("token");
+        setLoggedIn(false);
+        return ;
+      }
+      res.json().then((data) => setElder(data[0] || null));
+    });
   };
 
   useEffect(() => {
