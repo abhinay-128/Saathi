@@ -10,6 +10,14 @@ const Medicine = require("../models/Medicine");
 // Create Dose Log
 router.post("/", ownsElder,async (req, res) => {
   try {
+    const medicine = await Medicine.findOne({
+      _id: req.body.medicine,
+      elder: req.body.elder,
+    });
+    if(!medicine){
+       return res.status(403).json({ error: "Medicine does not belong to this elder" });
+    }
+    
     const doseLog = await DoseLog.create(req.body);
     res.status(201).json(doseLog);
        if (doseLog.status === "missed") {
