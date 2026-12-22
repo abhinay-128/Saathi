@@ -16,4 +16,21 @@ router.get("/", async (req, res) => {
   res.json(elders);
 });
 
+router.patch("/:elderId/telegram", ownsElder, async (req, res) => {
+  try {
+    const chatId = String(req.body.telegramChatId || "").trim();
+    if (!/^-?\d+$/.test(chatId)) {
+      return res.status(400).json({ error: "Chat ID must be a number" });
+    }
+    const elder = await Elder.findByIdAndUpdate(
+      req.params.elderId,
+      { telegramChatId: chatId },
+      { new: true }
+    );
+    res.json(elder);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
 module.exports = router;

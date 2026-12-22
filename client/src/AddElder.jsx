@@ -4,6 +4,7 @@ function AddElder({ onAdded })  {
     const [name, setName] = useState("");
     const [age,  setAge] = useState("");
     const [language, setLanguage] = useState("hi");
+    const [telegramChatId, setTelegramChatId] = useState("");
     const [message, setMessage] = useState("");
   const handleAdd = async () => {
     try {
@@ -13,7 +14,7 @@ function AddElder({ onAdded })  {
           "Content-Type": "application/json",
           Authorization: "Bearer " + localStorage.getItem("token"),
         },
-        body: JSON.stringify({ name, age: Number(age), language }),
+        body: JSON.stringify({ name, age: Number(age), language ,telegramChatId: telegramChatId.trim() }),
       });
       const data = await res.json();
       if (res.ok) {
@@ -48,6 +49,12 @@ function AddElder({ onAdded })  {
         <option value="bn">Bengali</option>
         <option value="en">English</option>
       </select>
+      <p>Open our bot on Telegram, press Start, then paste your chat ID.</p>
+    <input
+  placeholder="Telegram chat ID"
+  value={telegramChatId}
+  onChange={(e) => setTelegramChatId(e.target.value)}
+    />     
             <button onClick={handleAdd}>Add elder</button>
       <p>{message}</p>
        </div>

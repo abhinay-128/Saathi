@@ -1,6 +1,10 @@
-async function sendTelegram(text) {
+async function sendTelegram(chatId,text) {
+  if(!chatId){
+    console.log("Telegram skipped: no chat ID for this elder");
+    return ;
+  }
   const token = process.env.TELEGRAM_BOT_TOKEN;
-  const chatId = process.env.TELEGRAM_CHAT_ID;
+  //const chatId = process.env.TELEGRAM_CHAT_ID;
 
   const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
     method: "POST",
@@ -9,7 +13,7 @@ async function sendTelegram(text) {
   });
 
   const data = await res.json();
-  console.log(data.ok ? "Telegram sent" : "Telegram error: " + data.description);
+ console.log(data.ok ? "Telegram sent" : "Telegram error: " + data.description, "| chat ID:", chatId, "|", text);
 }
 
 module.exports = sendTelegram;

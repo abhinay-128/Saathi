@@ -21,7 +21,7 @@ cron.schedule("* * * * *",async ()=> {
 
     const due = await Medicine.find({times:current}).populate("elder");
     for(const m of due){
-        await sendTelegram(`Reminder:${m.elder.name},time for ${m.name}`);
+        await sendTelegram(m.elder.telegramChatId,`Reminder:${m.elder.name},time for ${m.name}`);
     }
     const past =new Date(now.getTime()-GRACE_MINUTES * 60 *1000);
    const pastTime  = istTime(past);
@@ -39,7 +39,7 @@ cron.schedule("* * * * *",async ()=> {
           medicine: m._id,
           status: "missed",
         });
-        await sendTelegram(`Saathi alert: ${m.elder.name} missed ${m.name}`);
+        await sendTelegram(m.elder.telegramChatId,`Saathi alert: ${m.elder.name} missed ${m.name}`);
       }
     }
 } catch (error){

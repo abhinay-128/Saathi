@@ -16,7 +16,7 @@ router.post("/", ownsElder,async (req, res) => {
       const full = await DoseLog.findById(doseLog._id)
         .populate("elder")
         .populate("medicine");
-      sendTelegram(`Saathi alert: ${full.elder.name} missed ${full.medicine.name}`).catch(() => {});
+      sendTelegram(full.elder.telegramChatId,`Saathi alert: ${full.elder.name} missed ${full.medicine.name}`).catch(() => {});
     } 
   } catch (error) {
     res.status(400).json({ error: error.message });
