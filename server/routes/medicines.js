@@ -5,8 +5,12 @@ const User = require("../models/User");
 const ownsElder = require("../middleware/ownsElder");
 
 router.post("/",ownsElder, async (req, res) => {
+    try {
   const medicine = await Medicine.create(req.body);
   res.status(201).json(medicine);
+   } catch (error) {
+        res.status(400).json({ error: error.message });
+  }
 });
 
 router.get("/", async (req, res) => {
