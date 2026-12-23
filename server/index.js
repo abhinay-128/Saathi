@@ -12,15 +12,21 @@ app.use("/api/doselogs", requireAuth, require("./routes/doseLogs"));
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/status",  requireAuth, require("./routes/status"));
 require("./jobs/reminders");
+//update port 
 const mongoose = require("mongoose");
+const PORT = process.env.PORT || 5000;
+app.get("/", (req,res) => {
+  res.send("Saathi server is running and updated");
+});
 mongoose
   .connect(process.env.MONGO_URI)
-  .then(() => console.log("MongoDB connected"))
-  .catch((err) => console.log("MongoDB error:", err.message)); 
-app.get("/",(req,res)=>{
-    res.send("Saathi server is running and updated");
-});
-
-app.listen(5000, () => {
-  console.log("Server running on port 5000");
-});
+  .then(() => {
+    console.log("MongoDB connected");
+    require("./jobs/reminders");
+    app.listen(PORT, () => console.log("Server running on port " + PORT));
+  })
+  .catch((err) => {
+    console.log("MongoDB error:", err.message);
+    process.exit(1);
+  });
+  
