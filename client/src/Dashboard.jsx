@@ -5,7 +5,7 @@ function Dashboard({ elderId,elderName  }) {
     const [info, setInfo]= useState(null);
 
     useEffect(() => {
-        fetch(`${API}/api/doselogs/stats/${elderId}`,{
+       fetch(`${API}/api/status/${elderId}`,{
           headers: { Authorization: "Bearer " + localStorage.getItem("token") },
         })  
         .then((res)=> res.json())
