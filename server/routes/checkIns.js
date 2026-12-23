@@ -7,6 +7,9 @@ const User = require("../models/User");
 
 router.post("/",ownsElder, async (req, res) => {
   try {
+    if (req.body.elder) {
+      return res.status(400).json({ error: "Use elderId only" });
+    }   
     const checkIn = await CheckIn.create(req.body);
     res.status(201).json(checkIn);
   } catch (error) {
