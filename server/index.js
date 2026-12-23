@@ -3,7 +3,7 @@ const requireAuth = require("./middleware/requireAuth");
 const express=require("express");
 const cors = require("cors");
 const app=express();
-app.use(cors());
+app.use(cors({ origin: process.env.CLIENT_URL || "http://localhost:5173" }));
 app.use(express.json());
 app.use("/api/elders", requireAuth ,require("./routes/elders"));
 app.use("/api/medicines", requireAuth, require("./routes/medicines"));
