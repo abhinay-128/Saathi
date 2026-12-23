@@ -19,7 +19,7 @@ router.get("/", async (req, res) => {
   }
 });
 
-router.get("/elder/:elderId", async (req, res) => {
+router.get("/elder/:elderId", ownsElder,  async (req, res) => {
   try {
     const medicines = await Medicine.find({
       elder: req.params.elderId,
@@ -31,7 +31,7 @@ router.get("/elder/:elderId", async (req, res) => {
   }
 });
 
-router.get("/today/:elderId", async (req, res) => {
+router.get("/today/:elderId", ownsElder, async (req, res) => {
   try {
  const medicines = await Medicine.find({
   elder: req.params.elderId,
