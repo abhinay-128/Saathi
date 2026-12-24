@@ -4,13 +4,21 @@ const API = import.meta.env.VITE_API_URL;
 function Dashboard({ elderId,elderName  }) {
     const [info, setInfo]= useState(null);
 
-    useEffect(() => {
-       fetch(`${API}/api/status/${elderId}`,{
-          headers: { Authorization: "Bearer " + localStorage.getItem("token") },
-        })  
-        .then((res)=> res.json())
-        .then((data)=> setInfo(data));
-    }, []);
+useEffect(() => {
+    const loadStatus = () => {
+      console.log("checking status");
+      fetch(`${API}/api/status/${elderId}`, {
+        headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => data && setInfo(data))
+        .catch(() => {});
+    };
+
+    loadStatus();
+    const timer = setInterval(loadStatus, 30000);
+    return () => clearInterval(timer);
+  }, []);
     if(!info) {
         return <p>Loading...</p>
     }
