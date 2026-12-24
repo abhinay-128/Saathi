@@ -9,10 +9,14 @@ const checkInSchema = new mongoose.Schema(
       required: true,
     },
 
-    mood: {
-      type: String,
-      required: true,
-    },
+mood: {
+  type: String,
+  required: [true, "Please choose how you feel"],
+  enum: {
+    values: ["good", "okay", "not well"],
+    message: "Mood must be good, okay or not well",
+  },
+},
 
     note: {
       type: String,

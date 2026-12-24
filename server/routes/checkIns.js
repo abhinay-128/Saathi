@@ -13,7 +13,10 @@ router.post("/",ownsElder, async (req, res) => {
     const checkIn = await CheckIn.create(req.body);
     res.status(201).json(checkIn);
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    const message = error.errors
+      ? Object.values(error.errors)[0].message
+      : error.message;
+    res.status(400).json({ error: message });
   }
 });
 

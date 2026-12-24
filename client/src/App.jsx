@@ -91,7 +91,12 @@ function App(){
           note: heard,
         }),
       });
-      setStatus(res.ok ? "Saved" : "Could not save");
+      const data = await res.json();
+      if (res.ok) {
+        setStatus("Saved");
+      } else {
+        setStatus(data.error || "Could not save");
+      }
     } catch {
       setStatus("Server not reachable");
     }
