@@ -2,9 +2,18 @@ const mongoose = require("mongoose");
 
 const elderSchema = new mongoose.Schema({
   name: { type: String, required: true },
-  age: { type: Number },
+  age: {
+  type: Number,
+  min: [1, "Age must be between 1 and 120"],
+  max: [120, "Age must be between 1 and 120"],
+},
   language: { type: String, default: "hi" },
-  telegramChatId: { type: String, default: "" },
+ telegramChatId: {
+  type: String,
+  default: "",
+  trim: true,
+  match: [/^(-?\d+)?$/, "Chat ID must contain only numbers"],
+},
 }, { timestamps: true });
 
 

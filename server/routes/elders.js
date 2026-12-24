@@ -5,9 +5,13 @@ const User = require("../models/User");
 const ownsElder = require("../middleware/ownsElder");
 
 router.post("/", async (req, res) => {
+  try {
   const elder = await Elder.create(req.body);
     await User.findByIdAndUpdate(req.userId, { $push: { elders: elder._id } });
   res.status(201).json(elder);
+  } catch (error){
+    res.status(400).json({ error: error.message });
+  }
 });
 
 router.get("/", async (req, res) => {
