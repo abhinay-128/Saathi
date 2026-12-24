@@ -1,7 +1,10 @@
 const mongoose = require("mongoose");
 
 const elderSchema = new mongoose.Schema({
-  name: { type: String, required: true },
+  name: { type: String,
+    trim: true,
+    required: [true, "Please enter the elder's name"],
+    },
   age: {
   type: Number,
   min: [1, "Age must be between 1 and 120"],
