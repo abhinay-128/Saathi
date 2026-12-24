@@ -28,6 +28,12 @@ function Dashboard({ elderId,elderName  }) {
       ></div>
       <p>Status: {info.status}</p>
             <p>Missed doses today: {info.missedToday}</p>
+      <p>
+  Today's feeling:{" "}
+  {info.mood === "not well"
+    ? "⚠️ Not well. Consider calling."
+    : info.mood || "No check-in yet"}
+</p>      
         </div>
     );
 }
