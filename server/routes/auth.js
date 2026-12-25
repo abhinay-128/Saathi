@@ -2,9 +2,27 @@ const express = require("express");
 const router = express.Router();
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
+const { rateLimit } = require("express-rate-limit");
 const User = require("../models/User");
 
-router.post("/signup", async (req, res) => {
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000, // 15 minutes
+  max: 10, // Max 10 failed attempts per 15 minutes
+  skipSuccessfulRequests: true, // Correct logins are not counted
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many wrong login attempts. Please wait 15 minutes and try again." },
+});
+
+const signupLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, // 1 hour
+  max: 5, // Max 5 signup attempts per hour
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: { error: "Too many signup attempts. Please wait an hour and try again." },
+});
+
+router.post("/signup", signupLimiter, async (req, res) => {
   try {
     const { name, email, password } = req.body;
 if (!name || !email || !password) {
@@ -27,7 +45,7 @@ if (typeof password !== "string" || password.length < 8) {
 });
 
 
-router.post("/login", async (req, res) => {
+router.post("/login", loginLimiter, async (req, res) => {
   try {
     const { email, password } = req.body;
     if (!email || !password) {

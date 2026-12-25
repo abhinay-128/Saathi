@@ -18,7 +18,7 @@ useEffect(() => {
     loadStatus();
     const timer = setInterval(loadStatus, 30000);
     return () => clearInterval(timer);
-  }, []);
+  }, [elderId]);
     if(!info) {
         return <p>Loading...</p>
     }
