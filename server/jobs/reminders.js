@@ -3,6 +3,7 @@ const Medicine = require("../models/Medicine");
 const DoseLog = require("../models/DoseLog");
 const sendTelegram = require("../utils/telegram");
 const GRACE_MINUTES = 30;
+const EARLY_MINUTES = 60;
 
 function istTime(date){
    return new Intl.DateTimeFormat("en-GB",{
@@ -31,7 +32,7 @@ cron.schedule("* * * * *",async ()=> {
     for (const m of overdue) {
       const logged = await DoseLog.findOne({
         medicine: m._id,
-        createdAt: { $gte: dueMoment },
+        createdAt: { $gte: new Date(dueMoment.getTime() - EARLY_MINUTES * 60 * 1000) },
       });
        if (!logged) {
         await DoseLog.create({
