@@ -7,7 +7,12 @@ const User = require("../models/User");
 router.post("/signup", async (req, res) => {
   try {
     const { name, email, password } = req.body;
-
+if (!name || !email || !password) {
+  return res.status(400).json({ error: "Please enter name, email and password" });
+}
+if (typeof password !== "string" || password.length < 8) {
+  return res.status(400).json({ error: "Password must be at least 8 characters" });
+}
     const existing = await User.findOne({ email: email.toLowerCase() });
     if (existing) {
       return res.status(400).json({ error: "Email already registered" });
@@ -25,7 +30,9 @@ router.post("/signup", async (req, res) => {
 router.post("/login", async (req, res) => {
   try {
     const { email, password } = req.body;
-
+    if (!email || !password) {
+       return res.status(400).json({ error: "Please enter email and password" });
+     }
     const user = await User.findOne({ email: email.toLowerCase() });
     if (!user) {
       return res.status(400).json({ error: "Invalid email or password" });
