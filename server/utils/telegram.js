@@ -13,7 +13,7 @@ async function sendTelegram(chatId,text) {
   });
 
   const data = await res.json();
- console.log(data.ok ? "Telegram sent" : "Telegram error: " + data.description, "| chat ID:", chatId, "|", text);
+ console.log(data.ok ? "Telegram sent" : "Telegram error: " + data.description);
 }
 
 module.exports = sendTelegram;
