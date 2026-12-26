@@ -17,17 +17,32 @@ router.post("/", ownsElder,async (req, res) => {
     if(!medicine){
        return res.status(403).json({ error: "Medicine does not belong to this elder" });
     }
-    
-    const doseLog = await DoseLog.create(req.body);
+    const recent = await DoseLog.findOne({
+      medicine: medicine._id,
+      createdAt: { $gte: new Date(Date.now() - 90 * 60 * 1000) },
+    }).sort({ createdAt: -1 });
+     
+    if (recent && recent.status === req.body.status) {
+      return res.status(200).json(recent); // nothing new to save or send
+    }   
+
+    let doseLog;
+    if (recent) {
+      recent.status = req.body.status; // e.g. missed -> taken late
+      doseLog = await recent.save();
+    } else {
+      doseLog = await DoseLog.create(req.body);
+    }
     res.status(201).json(doseLog);
-       if (doseLog.status === "missed") {
+
+    if (doseLog.status === "missed") {
       const full = await DoseLog.findById(doseLog._id)
         .populate("elder")
         .populate("medicine");
-      sendTelegram(full.elder.telegramChatId,`Saathi alert: ${full.elder.name} missed ${full.medicine.name}`).catch(() => {});
-    } 
+      sendTelegram(full.elder.telegramChatId, `Saathi alert: ${full.elder.name} missed ${full.medicine.name}`).catch(() => {});
+    }
   } catch (error) {
-    res.status(400).json({ error: error.message });
+    if (!res.headersSent) res.status(400).json({ error: error.message });
   }
 });
 // Get All Dose Logs
