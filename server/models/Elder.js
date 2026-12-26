@@ -17,6 +17,7 @@ const elderSchema = new mongoose.Schema({
   trim: true,
   match: [/^(-?\d+)?$/, "Chat ID must contain only numbers"],
 },
+lastAlertFailedAt: { type: Date, default: null },
 }, { timestamps: true });
 
 

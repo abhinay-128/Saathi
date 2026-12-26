@@ -31,13 +31,14 @@ router.get("/:elderId", async (req, res) => {
     else if(missedToday===1 || !checkInToday){
       status="yellow";
     }
-    
+const elder = await Elder.findById(req.params.elderId);   
     res.json({
       status,
       missedToday,
       checkedIn: !!checkInToday,
       mood: checkInToday?.mood || null,
-      checkInTime: checkInToday?.createdAt || null,     
+      checkInTime: checkInToday?.createdAt || null,
+      alertFailedAt: elder?.lastAlertFailedAt || null,     
     });
   } catch (error) {
     res.status(500).json({ error: error.message });

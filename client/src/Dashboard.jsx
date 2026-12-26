@@ -36,6 +36,12 @@ useEffect(() => {
       ></div>
       <p>Status: {info.status}</p>
             <p>Missed doses today: {info.missedToday}</p>
+            {info.alertFailedAt && (
+        <p style={{ color: "red" }}>
+          ⚠️ A Telegram alert failed at{" "}
+          {new Date(info.alertFailedAt).toLocaleString("en-IN")}. Check the chat ID and call to confirm.
+        </p>
+      )}      
       <p>
   Today's feeling:{" "}
   {info.mood === "not well"
