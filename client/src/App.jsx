@@ -11,7 +11,9 @@ function App(){
        const [status, setStatus] = useState("");
        const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem("token"));
      const [medicines, setMedicines] = useState([]);
-    const [elder, setElder] = useState(null);
+   const [elders, setElders] = useState([]);
+const [elderId, setElderId] = useState("");
+const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
 
     const loadMedicines = () => {
     fetch(`${API}/api/medicines`, {
@@ -34,7 +36,7 @@ function App(){
         setLoggedIn(false);
         return ;
       }
-      res.json().then((data) => setElder(data[0] || null));
+      res.json().then((data) => setElders(data));
     });
   };
 
@@ -132,14 +134,30 @@ function App(){
           onClick={() => {
             localStorage.removeItem("token");
             setLoggedIn(false);
-            setElder(null);
+            setElders([]);
+            setElderId("");
           }}
         >
           Logout
         </button>
       )}
-            {loggedIn && !elder && <AddElder onAdded={loadElder} />}
-                        {loggedIn && elder && <Dashboard elderId={elder._id} elderName={elder.name} />}
+      {elders.length > 1 && (
+        <select
+          value={elder._id}
+          onChange={(e) => {
+            setElderId(e.target.value);
+            setMood("");
+            setHeard("");
+            setStatus("");
+          }}
+        >
+          {elders.map((e) => (
+            <option key={e._id} value={e._id}>{e.name}</option>
+          ))}
+        </select>
+      )}
+      {loggedIn && <AddElder onAdded={loadElder} />}
+      {loggedIn && elder && <Dashboard key={elder._id} elderId={elder._id} elderName={elder.name} />}
                 {loggedIn && (
         <>
             <div className="card">
@@ -156,10 +174,10 @@ function App(){
       <button onClick={save}>Save check-in</button>
       <p>{status}</p> 
              </div>
-      {elder && <AddMedicine elderId={elder._id} onAdded={loadMedicines} />}      
+      {elder && <AddMedicine key={elder._id} elderId={elder._id} onAdded={loadMedicines} />}      
       <div className="card">
       <h2>Medicines</h2>
-      {medicines.map((m) => (
+         {medicines.filter((m) => m.elder === elder?._id).map((m) => (
                <div key={m._id}>
           <p>{m.name} at {m.times.join(", ")}</p>
 
