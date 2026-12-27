@@ -1,5 +1,5 @@
 const jwt = require("jsonwebtoken");
-const rateLimit = require("express-rate-limit");
+const { rateLimit } = require('express-rate-limit');
 
 const redeemLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,

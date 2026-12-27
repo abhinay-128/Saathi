@@ -4,12 +4,15 @@ import Signup from "./Signup";
 import AddElder from "./AddElder";
 import AddMedicine from "./AddMedicine";
 import Dashboard from "./Dashboard";
+import LinkPhone from "./LinkPhone";
+
 const API = import.meta.env.VITE_API_URL;
 function App(){
    const [heard, setHeard] = useState("");
      const [mood, setMood] = useState("");
        const [status, setStatus] = useState("");
        const [loggedIn, setLoggedIn] = useState(!!localStorage.getItem("token"));
+   const [isElder, setIsElder] = useState(localStorage.getItem("role") === "elder");    
      const [medicines, setMedicines] = useState([]);
    const [elders, setElders] = useState([]);
 const [elderId, setElderId] = useState("");
@@ -48,7 +51,7 @@ const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
       const questions = {
     hi: "आज आप कैसा महसूस कर रहे हैं?",
     bn: "আজ আপনি কেমন বোধ করছেন?",
-    en: "How are you feeling today?",
+    en: "How are you feeling today ?",
   };
   const voiceLang = langMap[elder?.language] || "en-IN";
     const speak = () => {
@@ -127,12 +130,15 @@ const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
    return(
         <div>
       <h1>Saathi</h1>
-                 {!loggedIn && <Login onLogin={() => setLoggedIn(true)} />}
+     {!loggedIn && <Login onLogin={() => { localStorage.removeItem("role"); setIsElder(false); setLoggedIn(true); }} />}
+     {!loggedIn && <LinkPhone onLinked={() => { setIsElder(true); setLoggedIn(true); }} />}
                         {!loggedIn && <Signup />}
       {loggedIn && (
         <button
           onClick={() => {
             localStorage.removeItem("token");
+            localStorage.removeItem("role");
+            setIsElder(false);
             setLoggedIn(false);
             setElders([]);
             setElderId("");
@@ -156,8 +162,8 @@ const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
           ))}
         </select>
       )}
-      {loggedIn && <AddElder onAdded={loadElder} />}
-      {loggedIn && elder && <Dashboard key={elder._id} elderId={elder._id} elderName={elder.name} />}
+      {loggedIn && !isElder && <AddElder onAdded={loadElder} />}
+      {loggedIn && !isElder && elder && <Dashboard key={elder._id} elderId={elder._id} elderName={elder.name} />}
                 {loggedIn && (
         <>
             <div className="card">
@@ -174,7 +180,7 @@ const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
       <button onClick={save}>Save check-in</button>
       <p>{status}</p> 
              </div>
-      {elder && <AddMedicine key={elder._id} elderId={elder._id} onAdded={loadMedicines} />}      
+      {elder && !isElder && <AddMedicine key={elder._id} elderId={elder._id} onAdded={loadMedicines} />}      
       <div className="card">
       <h2>Medicines</h2>
          {medicines.filter((m) => m.elder === elder?._id).map((m) => (
