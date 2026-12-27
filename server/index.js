@@ -11,6 +11,7 @@ app.use("/api/checkins", requireAuth, require("./routes/checkIns"));
 app.use("/api/doselogs", requireAuth, require("./routes/doseLogs"));
 app.use("/api/auth", require("./routes/auth"));
 app.use("/api/status",  requireAuth, require("./routes/status"));
+app.use("/api/link", require("./routes/link"));
 //require("./jobs/reminders");
 //update port 
 const mongoose = require("mongoose");

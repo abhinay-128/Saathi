@@ -15,8 +15,7 @@ router.post("/",ownsElder, async (req, res) => {
 
 router.get("/", async (req, res) => {
   try {
-    const user = await User.findById(req.userId);
-    const medicines = await Medicine.find({ elder: { $in: user.elders } });
+    const medicines = await Medicine.find({ elder: { $in: req.elderIds } });
     res.json(medicines);
   } catch (error) {
     res.status(500).json({ error: error.message });

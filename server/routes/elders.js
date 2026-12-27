@@ -15,9 +15,13 @@ router.post("/", async (req, res) => {
 });
 
 router.get("/", async (req, res) => {
-   const user = await User.findById(req.userId);
-  const elders = await Elder.find({ _id: { $in: user.elders } });
-  res.json(elders);
+  try {
+    const query = Elder.find({ _id: { $in: req.elderIds } });
+    if (req.role === "elder") query.select("name language"); // hide chat ID
+    res.json(await query);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
 router.patch("/:elderId/telegram", ownsElder, async (req, res) => {
