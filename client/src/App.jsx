@@ -5,6 +5,7 @@ import AddElder from "./AddElder";
 import AddMedicine from "./AddMedicine";
 import Dashboard from "./Dashboard";
 import LinkPhone from "./LinkPhone";
+import ConnectPhone from "./ConnectPhone";
 
 const API = import.meta.env.VITE_API_URL;
 function App(){
@@ -163,6 +164,7 @@ const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
         </select>
       )}
       {loggedIn && !isElder && <AddElder onAdded={loadElder} />}
+      {loggedIn && !isElder && elders.length > 0 && <ConnectPhone elders={elders} />}
       {loggedIn && !isElder && elder && <Dashboard key={elder._id} elderId={elder._id} elderName={elder.name} />}
                 {loggedIn && (
         <>

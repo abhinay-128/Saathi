@@ -1,0 +1,61 @@
+import { useState } from "react";
+const API = import.meta.env.VITE_API_URL;
+
+function ConnectPhone({ elders }) {
+  const [selected, setSelected] = useState([]);
+  const [code, setCode] = useState("");
+  const [error, setError] = useState("");
+
+  const toggle = (id) => {
+    setCode("");
+    setError("");
+    setSelected(
+      selected.includes(id)
+        ? selected.filter((x) => x !== id)
+        : [...selected, id]
+    );
+  };
+
+  const getCode = async () => {
+    setCode("");
+    setError("");
+    try {
+      const res = await fetch(`${API}/api/link/code`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: "Bearer " + localStorage.getItem("token"),
+        },
+        body: JSON.stringify({ elderIds: selected }),
+      });
+      const data = await res.json();
+      if (!res.ok) return setError(data.error);
+      setCode(data.code);
+    } catch {
+      setError("Server not reachable");
+    }
+  };
+
+  return (
+    <div className="card">
+      <h2>Connect elder's phone</h2>
+      {elders.map((e) => (
+        <label key={e._id}>
+          <input
+            type="checkbox"
+            checked={selected.includes(e._id)}
+            onChange={() => toggle(e._id)}
+          />
+          {e.name}
+        </label>
+      ))}
+      <button onClick={getCode} disabled={selected.length === 0}>
+        Get code
+      </button>
+      {code && <p>Code: <strong>{code}</strong> (valid for 10 minutes)</p>}
+      <p>{error}</p>
+    </div>
+  );
+}
+
+export default ConnectPhone;
