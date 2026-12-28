@@ -18,6 +18,7 @@ function App(){
    const [elders, setElders] = useState([]);
 const [elderId, setElderId] = useState("");
 const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
+   const [who, setWho] = useState("");
 
     const loadMedicines = () => {
     fetch(`${API}/api/medicines`, {
@@ -131,12 +132,30 @@ const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
    return(
         <div>
       <h1>Saathi</h1>
-     {!loggedIn && <Login onLogin={() => { localStorage.removeItem("role"); setIsElder(false); setLoggedIn(true); }} />}
-     {!loggedIn && <LinkPhone onLinked={() => { setIsElder(true); setLoggedIn(true); }} />}
-                        {!loggedIn && <Signup />}
+      {!loggedIn && !who && (
+        <div className="card">
+          <h2>Who is using this phone?</h2>
+          <button onClick={() => setWho("family")}>Family member</button>
+          <button onClick={() => setWho("elder")}>Elder</button>
+        </div>
+      )}
+
+      {!loggedIn && who === "family" && (
+        <>
+          <Login onLogin={() => { localStorage.removeItem("role"); setIsElder(false); setLoggedIn(true); }} />
+          <Signup />
+        </>
+      )}
+
+      {!loggedIn && who === "elder" && (
+        <LinkPhone onLinked={() => { setIsElder(true); setLoggedIn(true); }} />
+      )}
+
+      {!loggedIn && who && <button onClick={() => setWho("")}>Back</button>}
       {loggedIn && (
         <button
           onClick={() => {
+            if (isElder && !window.confirm("Disconnect this phone? You will need a new code from family.")) return;
             localStorage.removeItem("token");
             localStorage.removeItem("role");
             setIsElder(false);
