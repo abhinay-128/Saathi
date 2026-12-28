@@ -155,7 +155,7 @@ const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
       {loggedIn && (
         <button
           onClick={() => {
-            if (isElder && !window.confirm("Disconnect this phone? You will need a new code from family.")) return;
+             if (isElder && !window.confirm("Disconnect this phone? You will need a new code from family.")) return;
             localStorage.removeItem("token");
             localStorage.removeItem("role");
             setIsElder(false);
