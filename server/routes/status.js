@@ -11,8 +11,14 @@ router.get("/:elderId", async (req, res) => {
     if (!user || !user.elders.map(String).includes(req.params.elderId)) {
       return res.status(403).json({ error: "Not your elder" });
     }
-    const startOfDay = new Date();
-    startOfDay.setHours(0, 0, 0, 0);
+const today = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Kolkata",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit"
+}).format(new Date());
+
+const startOfDay = new Date(`${today}T00:00:00+05:30`);
 
     const missedToday = await DoseLog.countDocuments({
       elder: req.params.elderId,
