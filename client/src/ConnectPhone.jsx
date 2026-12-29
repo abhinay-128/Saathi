@@ -35,6 +35,29 @@ function ConnectPhone({ elders }) {
       setError("Server not reachable");
     }
   };
+  
+    const disconnect = async () => {
+    if (!window.confirm("Disconnect all phones linked to the selected elder(s)?")) return;
+    setCode("");
+    setError("");
+    try {
+      for (const elderId of selected) {
+        const res = await fetch(`${API}/api/link/disconnect`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: "Bearer " + localStorage.getItem("token"),
+          },
+          body: JSON.stringify({ elderId }),
+        });
+        const data = await res.json();
+        if (!res.ok) return setError(data.error);
+      }
+      setError("Phones disconnected"); // same line shows messages
+    } catch {
+      setError("Server not reachable");
+    }
+  };
 
   return (
     <div className="card">
@@ -51,6 +74,9 @@ function ConnectPhone({ elders }) {
       ))}
       <button onClick={getCode} disabled={selected.length === 0}>
         Get code
+      </button>
+      <button onClick={disconnect} disabled={selected.length === 0}>
+       Disconnect phones
       </button>
       {code && <p>Code: <strong>{code}</strong> (valid for 10 minutes)</p>}
       <p>{error}</p>

@@ -14,6 +14,7 @@ const router = express.Router();
 const User = require("../models/User");
 const LinkCode = require("../models/LinkCode");
 const requireAuth = require("../middleware/requireAuth");
+const Elder = require("../models/Elder");
 
 router.post("/code", requireAuth, async (req, res) => {
   try {
@@ -64,4 +65,19 @@ router.post("/redeem", redeemLimiter, async (req, res) => {
   }
 });
 
+
+// Family: cut off every phone linked to this elder
+router.post("/disconnect", requireAuth, async (req, res) => {
+  try {
+    const elderId = String(req.body.elderId);
+    if (!req.elderIds.includes(elderId)) {
+      return res.status(403).json({ error: "Not your elder" });
+    }
+    await Elder.findByIdAndUpdate(elderId, { phoneRevokedAt: new Date() });
+    await LinkCode.deleteMany({ elderIds: elderId }); // kill unused codes too
+    res.json({ message: "Phones disconnected" });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 module.exports = router;

@@ -21,6 +21,7 @@
 // module.exports = requireAuth;
 const jwt = require("jsonwebtoken");
 const User = require("../models/User");
+const Elder = require("../models/Elder");
 
 // the only things an elder phone may do
 const ELDER_ALLOWED = [
@@ -50,7 +51,16 @@ async function requireAuth(req, res, next) {
         return res.status(403).json({ error: "Not allowed on an elder's phone" });
       }
       req.role = "elder";
-      req.elderIds = decoded.elderIds;
+      // elders disconnected after this token was issued
+const revoked = await Elder.find({
+  _id: { $in: decoded.elderIds },
+  phoneRevokedAt: { $gte: new Date(decoded.iat * 1000) },
+}).distinct("_id");
+const revokedIds = revoked.map(String);
+req.elderIds = decoded.elderIds.filter((id) => !revokedIds.includes(id));
+if (req.elderIds.length === 0) {
+  return res.status(401).json({ error: "This phone was disconnected" });
+}
     } else {
       req.userId = decoded.id;
       const user = await User.findById(decoded.id);
