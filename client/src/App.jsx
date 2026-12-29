@@ -35,14 +35,16 @@ const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
    const loadElder = () => {
     fetch(`${API}/api/elders`, {
       headers: { Authorization: "Bearer " + localStorage.getItem("token") },
-    }).then((res) => {
-      if (res.status===401){
-        localStorage.removeItem("token");
-        setLoggedIn(false);
-        return ;
-      }
-      res.json().then((data) => setElders(data));
-    });
+    })
+      .then((res) => {
+        if (res.status === 401) {
+          localStorage.removeItem("token");
+          setLoggedIn(false);
+          return;
+        }
+        return res.json().then((data) => setElders(data));
+      })
+      .catch(() => setStatus("Server not reachable. Please refresh."));
   };
 
   useEffect(() => {

@@ -59,6 +59,24 @@ function ConnectPhone({ elders }) {
     }
   };
 
+  const removeElders = async () => {
+    if (!window.confirm("Permanently delete the ticked elder(s) and all their data?")) return;
+    setError("");
+    try {
+      for (const elderId of selected) {
+        const res = await fetch(`${API}/api/elders/${elderId}`, {
+          method: "DELETE",
+          headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+        });
+        const data = await res.json();
+        if (!res.ok) return setError(data.error);
+      }
+      window.location.reload(); // reload the elder list
+    } catch {
+      setError("Server not reachable");
+    }
+  };
+
   return (
     <div className="card">
       <h2>Connect elder's phone</h2>
@@ -78,6 +96,9 @@ function ConnectPhone({ elders }) {
       <button onClick={disconnect} disabled={selected.length === 0}>
        Disconnect phones
       </button>
+      <button className="missed" onClick={removeElders} disabled={selected.length === 0}>
+       Remove elder
+     </button>
       {code && <p>Code: <strong>{code}</strong> (valid for 10 minutes)</p>}
       <p>{error}</p>
     </div>

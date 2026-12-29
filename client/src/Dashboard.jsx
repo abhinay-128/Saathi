@@ -3,6 +3,7 @@ const API = import.meta.env.VITE_API_URL;
 
 function Dashboard({ elderId,elderName  }) {
     const [info, setInfo]= useState(null);
+    const [failed, setFailed] = useState(false);
 
 useEffect(() => {
     const loadStatus = () => {
@@ -11,8 +12,11 @@ useEffect(() => {
         headers: { Authorization: "Bearer " + localStorage.getItem("token") },
       })
         .then((res) => (res.ok ? res.json() : null))
-        .then((data) => data && setInfo(data))
-        .catch(() => {});
+         .then((data) => {
+          if (data) setInfo(data);
+          setFailed(!data);
+        })
+        .catch(() => setFailed(true));
     };
 
     loadStatus();
@@ -20,11 +24,12 @@ useEffect(() => {
     return () => clearInterval(timer);
   }, [elderId]);
     if(!info) {
-        return <p>Loading...</p>
+        return <p>{failed ? "Couldn't load status. Retrying..." : "Loading..."}</p>;
     }
     return (
         <div className="card">
             <h2>{elderName}'s status</h2>
+             {failed && <p style={{ color: "red" }}>⚠️ Couldn't refresh. This may be old.</p>}
                  <div
         style={{
           background: info.status,

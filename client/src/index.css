@@ -77,3 +77,7 @@ input[type="checkbox"] {
   margin: 8px 0;
   font-size: 18px;
 }
+
+button.missed:disabled {
+  background: #9ca3af;
+}
