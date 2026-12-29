@@ -7,6 +7,7 @@ A voice-first health companion for elders who live alone, with a dashboard and T
 > Built solo as a second-year CSE student.
 
 ![Saathi dashboard](docs/dashboard.png)
+![Elder screen](docs/elder.png)
 
 ## The problem
 
