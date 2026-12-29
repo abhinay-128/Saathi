@@ -24,7 +24,7 @@ mongoose
   .connect(process.env.MONGO_URI)
   .then(() => {
     console.log("MongoDB connected");
-    require("./jobs/reminders");
+    if (process.env.DISABLE_JOBS !== "true") require("./jobs/reminders");
     app.listen(PORT, () => console.log("Server running on port " + PORT));
   })
   .catch((err) => {

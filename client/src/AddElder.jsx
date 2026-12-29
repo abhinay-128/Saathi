@@ -53,7 +53,21 @@ function AddElder({ onAdded })  {
         <option value="bn">Bengali</option>
         <option value="en">English</option>
       </select>
-      <p>Open our bot on Telegram, press Start, then paste your chat ID.</p>
+<p>
+  1. The person who should get alerts opens{" "}
+  <a href="https://t.me/saathi_alerts_abhinay_bot" target="_blank" rel="noreferrer">
+    our Telegram bot
+  </a>{" "}
+  and presses Start.
+  <br />
+  2. To find their chat ID, they message{" "}
+  <a href="https://t.me/userinfobot" target="_blank" rel="noreferrer">
+    @userinfobot
+  </a>
+  .
+  <br />
+  3. Paste that number below.
+</p>
     <input
   placeholder="Telegram chat ID"
   value={telegramChatId}
