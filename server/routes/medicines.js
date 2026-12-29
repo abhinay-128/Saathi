@@ -46,4 +46,19 @@ router.get("/today/:elderId", ownsElder, async (req, res) => {
   }
 });
 
+router.delete("/:id", async (req, res) => {
+  try {
+    if (req.role === "elder") {
+      return res.status(403).json({ error: "Only family can delete" });
+    }
+    const medicine = await Medicine.findOneAndDelete({
+      _id: req.params.id,
+      elder: { $in: req.elderIds },
+    });
+    if (!medicine) return res.status(404).json({ error: "Medicine not found" });
+    res.json({ message: "Deleted" });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
 module.exports= router;

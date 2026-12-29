@@ -129,6 +129,19 @@ const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
     }
   };
 
+  const deleteMedicine = async (medicine) => {
+  if (!window.confirm(`Delete ${medicine.name}?`)) return;
+  try {
+    const res = await fetch(`${API}/api/medicines/${medicine._id}`, {
+      method: "DELETE",
+      headers: { Authorization: "Bearer " + localStorage.getItem("token") },
+    });
+    if (res.ok) loadMedicines();
+    else setStatus("Could not delete");
+  } catch {
+    setStatus("Server not reachable");
+  }
+};
    return(
         <div>
       <h1>Saathi</h1>
@@ -210,6 +223,7 @@ const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
 
           <button className="taken" onClick={() => logDose(m, "taken")}>Taken</button>
           <button className="missed" onClick={() => logDose(m, "missed")}>Missed</button>
+        {!isElder && <button onClick={() => deleteMedicine(m)}>Delete</button>}  
         </div>
       ))} 
       </div>
