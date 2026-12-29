@@ -229,6 +229,13 @@ const elder = elders.find((e) => e._id === elderId) || elders[0] || null;
       </div>
               </>
       )}
+
+    <p style={{ fontSize: "14px", color: "#6b7280" }}>
+  Saathi cannot handle emergencies, and reminders can sometimes fail.
+  In an emergency, call 112.
+  <br />
+  साथी आपातकाल के लिए नहीं है। आपात स्थिति में 112 पर कॉल करें।
+</p>  
     </div>
    );
 }
